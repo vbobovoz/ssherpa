@@ -1,0 +1,118 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  queue: max
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Check dependencies
+        run: go mod tidy -diff
+
+      - name: Check formatting
+        run: |
+          files=$(gofmt -l .)
+          if [[ -n "$files" ]]; then
+            printf 'Run gofmt on these files:\n%s\n' "$files"
+            exit 1
+          fi
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test
+        run: go test ./...
+
+      - name: Build
+        run: go build ./...
+
+  release:
+    if: github.event_name == 'push'
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - name: Check out merged commit and tags
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Determine release from merged PR
+        id: semver
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
+            --jq '.[] | select(.merged_at and .base.ref == "main") | .title')
+          version=$(bash .github/scripts/next-version.sh "$title")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Release: ${version:-skipped}"
+
+      - name: Set up Go
+        if: steps.semver.outputs.version != ''
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: go.mod
+
+      - name: Build and package
+        if: steps.semver.outputs.version != ''
+        env:
+          version: ${{ steps.semver.outputs.version }}
+        run: |
+          mkdir dist
+          for os in linux darwin windows; do
+            for arch in amd64 arm64; do
+              name="ssherpa-$version-$os-$arch"
+              echo "Building $name"
+              bin=ssherpa
+              if [[ "$os" == windows ]]; then bin=ssherpa.exe; fi
+              CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build -trimpath \
+                -ldflags "-X main.version=$version" -o "$bin" .
+              if [[ "$os" == windows ]]; then
+                zip -q "dist/$name.zip" "$bin"
+              else
+                tar -czf "dist/$name.tar.gz" "$bin"
+              fi
+            done
+          done
+          cd dist
+          sha256sum *.tar.gz *.zip > SHA256SUMS
+
+      - name: Publish GitHub release
+        if: steps.semver.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.semver.outputs.version }}
+        run: |
+          cd dist
+          sha256sum -c SHA256SUMS
+          gh release create "$VERSION" ./*.tar.gz ./*.zip SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --generate-notes

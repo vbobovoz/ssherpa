@@ -7,9 +7,10 @@ import (
 	tea "charm.land/bubbletea/v2"
 )
 
+var version = "dev"
+
 const (
 	appName  = "ssherpa"
-	version  = "dev"
 	tagline  = "Your guide to SSH hosts, right in the terminal."
 	quitText = "Press q to quit."
 )
