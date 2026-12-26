@@ -2,7 +2,10 @@ module github.com/vbobovoz/ssherpa
 
 go 1.27.5
 
-require charm.land/bubbletea/v2 v2.4.1
+require (
+	charm.land/bubbletea/v2 v2.4.1
+	charm.land/lipgloss/v2 v2.1.1
+)
 
 require (
 	github.com/bits-and-blooms/bitset v1.24.6 // indirect
