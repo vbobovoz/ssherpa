@@ -20,6 +20,19 @@ func (m Model) View() tea.View {
 		return v
 	}
 
+	switch m.startup {
+	case waiting:
+		v := tea.NewView("")
+		v.AltScreen = true
+		return v
+	case showingSplash:
+		v := tea.NewView(view.RenderSplash(view.SplashData{
+			Width: m.width, Height: m.height, AppName: appName, Version: m.version, Frame: m.frame,
+		}))
+		v.AltScreen = true
+		return v
+	}
+
 	header := view.RenderHeader(view.HeaderData{
 		Width:       m.width,
 		AppName:     appName,
