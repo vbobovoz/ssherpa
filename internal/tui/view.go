@@ -43,12 +43,16 @@ func (m Model) View() tea.View {
 	footerHeight := lipgloss.Height(footer)
 	bodyHeight := max(0, m.height-headerHeight-footerHeight)
 
-	spacer := lipgloss.NewStyle().Height(bodyHeight).Render("")
+	body := view.RenderBody(view.BodyData{
+		Width:  m.width,
+		Height: bodyHeight,
+		Title:  "Hosts",
+	})
 
 	result := lipgloss.JoinVertical(
 		lipgloss.Left,
 		header,
-		spacer,
+		body,
 		footer,
 	)
 

@@ -63,4 +63,20 @@ var (
 
 	agentVaultStyle = lipgloss.NewStyle().
 			Foreground(gray)
+
+	columnHeaderStyle = lipgloss.NewStyle().
+				Foreground(mint).
+				Bold(true)
+
+	emptyTitleStyle = lipgloss.NewStyle().
+			Foreground(white).
+			Bold(true)
+
+	emptyDescriptionStyle = lipgloss.NewStyle().
+				Foreground(gray)
+
+	frameStyle = lipgloss.NewStyle().
+			Border(lipgloss.RoundedBorder()).
+			BorderForeground(blue).
+			Margin(1)
 )
