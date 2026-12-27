@@ -12,7 +12,7 @@ func (m Model) View() tea.View {
 		return tea.NewView("")
 	}
 
-	if m.width < 60 || m.height < 15 {
+	if m.terminalTooSmall() {
 		message := lipgloss.NewStyle().MaxWidth(m.width).MaxHeight(m.height).
 			Render("Terminal is too small\nMinimum size: 60x15")
 		v := tea.NewView(lipgloss.Place(m.width, m.height, lipgloss.Center, lipgloss.Center, message))
@@ -33,41 +33,21 @@ func (m Model) View() tea.View {
 		return v
 	}
 
-	header := view.RenderHeader(view.HeaderData{
-		Width:       m.width,
-		AppName:     appName,
-		Version:     m.version,
-		HostsCount:  len(m.hosts),
-		GroupsCount: countGroups(m.hosts),
-		ViewType:    m.viewType,
-	})
-	footer := view.RenderFooter(view.FooterData{
-		Width:          m.width,
-		Mode:           m.mode,
-		Username:       m.username,
-		Hostname:       m.hostname,
-		Agent:          m.agent,
-		Vault:          m.vault,
-		SelectedNumber: m.selectedNumber,
-		HostsCount:     len(m.hosts),
-	})
-
-	headerHeight := lipgloss.Height(header)
-	footerHeight := lipgloss.Height(footer)
-	bodyHeight := max(0, m.height-headerHeight-footerHeight)
-
+	screen := m.calculateLayout()
 	body := view.RenderBody(view.BodyData{
 		Width:  m.width,
-		Height: bodyHeight,
+		Height: screen.bodyHeight,
 		Title:  "Hosts",
 		Hosts:  m.hosts,
+		Cursor: m.cursor,
+		Offset: m.offset,
 	})
 
 	result := lipgloss.JoinVertical(
 		lipgloss.Left,
-		header,
+		screen.header,
 		body,
-		footer,
+		screen.footer,
 	)
 
 	v := tea.NewView(result)

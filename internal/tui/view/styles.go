@@ -101,4 +101,9 @@ var (
 
 	rowDescriptionStyle = lipgloss.NewStyle().
 				Foreground(gray)
+
+	selectedRowStyle = lipgloss.NewStyle().
+				Background(mint).
+				Foreground(shadow).
+				Bold(true)
 )

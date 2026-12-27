@@ -18,7 +18,7 @@ func renderCell(value string, width int, style lipgloss.Style) string {
 	return style.Width(width).Render(result)
 }
 
-func renderHostRow(h host.Host, w columnWidths) string {
+func renderHostRow(h host.Host, w columnWidths, selected bool) string {
 	cells := []string{
 		renderCell(h.Name, w.name, rowNameStyle),
 		renderCell(h.Address, w.address, rowAddressStyle),
@@ -34,18 +34,26 @@ func renderHostRow(h host.Host, w columnWidths) string {
 	}
 
 	row := strings.Join(cells, strings.Repeat(" ", columnGap))
-	return lipgloss.NewStyle().Padding(0, tablePadding).Render(row)
+	row = lipgloss.NewStyle().Padding(0, tablePadding).Render(row)
+
+	if selected {
+		plain := ansi.Strip(row)
+		row = selectedRowStyle.Render(plain)
+	}
+
+	return row
 }
 
-func renderHostRows(hosts []host.Host, widths columnWidths, height int) string {
+func renderHostRows(hosts []host.Host, widths columnWidths, height int, cursor int) string {
 	visibleCount := min(len(hosts), height)
 	if visibleCount <= 0 {
 		return ""
 	}
 
 	rows := make([]string, 0, visibleCount)
-	for _, h := range hosts[:visibleCount] {
-		rows = append(rows, renderHostRow(h, widths))
+	for i, h := range hosts[:visibleCount] {
+		selected := i == cursor
+		rows = append(rows, renderHostRow(h, widths, selected))
 	}
 	return strings.Join(rows, "\n")
 }

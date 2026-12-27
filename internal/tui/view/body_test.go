@@ -23,7 +23,7 @@ func TestBorderWithTitle(t *testing.T) {
 			want := base
 			want.Top = tt.wantTop
 
-			got := borderWithTitle(tt.title, tt.width)
+			got := borderWithTitle(tt.title, "", tt.width)
 			if got != want {
 				t.Errorf("borderWithTitle(%q, %d) = %+v, want %+v", tt.title, tt.width, got, want)
 			}

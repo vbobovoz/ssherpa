@@ -10,14 +10,14 @@ import (
 const tagline = "Your guide to SSH hosts, right in the terminal."
 
 type FooterData struct {
-	Width          int
-	Mode           string
-	Username       string
-	Hostname       string
-	Agent          string
-	Vault          string
-	SelectedNumber int
-	HostsCount     int
+	Width      int
+	Mode       string
+	Username   string
+	Hostname   string
+	Agent      string
+	Vault      string
+	Cursor     int
+	HostsCount int
 }
 
 func RenderFooter(data FooterData) string {
@@ -30,7 +30,8 @@ func renderStatusLine(data FooterData) string {
 	agent := agentVaultStyle.Render("Agent: " + data.Agent)
 	vault := agentVaultStyle.Render("Vault: " + data.Vault)
 	separator := separatorStyle.Render("│")
-	counter := blockStyleBottomRight.Render(fmt.Sprintf("%d/%d", data.SelectedNumber, data.HostsCount))
+	selected := min(data.Cursor+1, data.HostsCount)
+	counter := blockStyleBottomRight.Render(fmt.Sprintf("%d/%d", selected, data.HostsCount))
 
 	available := data.Width - lipgloss.Width(counter) - 1
 	for _, size := range []int{indentSize, 1} {
