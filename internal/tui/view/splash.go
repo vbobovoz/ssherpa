@@ -66,7 +66,7 @@ func RenderSplash(data SplashData) string {
 	rule := separatorStyle.Render("─────────")
 	title := rule + "  " + appNameStyle.Render(">_") + " " + valueStyle.Render(data.AppName) + "  " + rule
 	version := versionStyle.Render(data.Version)
-	status := appNameStyle.Render(string(spinner[data.Frame%len(spinner)])) + "  " + hostnameStyle.Render("Loading...")
+	status := appNameStyle.Render(string(spinner[data.Frame%len(spinner)])) + "  " + splashStatusStyle.Render("Loading...")
 	caption := taglineStyle.PaddingLeft(0).Italic(true).Render(tagline)
 
 	sky := renderLandscape(data.Frame)

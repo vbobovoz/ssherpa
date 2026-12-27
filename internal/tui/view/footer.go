@@ -26,7 +26,7 @@ func RenderFooter(data FooterData) string {
 
 func renderStatusLine(data FooterData) string {
 	mode := modeStyle.Render(data.Mode)
-	identity := usernameStyle.Render(data.Username) + "@" + hostnameStyle.Render(data.Hostname)
+	identity := footerUsernameStyle.Render(data.Username) + "@" + footerHostnameStyle.Render(data.Hostname)
 	agent := agentVaultStyle.Render("Agent: " + data.Agent)
 	vault := agentVaultStyle.Render("Vault: " + data.Vault)
 	separator := separatorStyle.Render("│")
