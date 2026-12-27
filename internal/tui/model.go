@@ -6,6 +6,7 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/vbobovoz/ssherpa/internal/host"
 )
 
 const appName = "ssherpa"
@@ -22,12 +23,11 @@ type Model struct {
 	startup startupState
 	frame   int
 
-	version     string
-	height      int
-	width       int
-	hostsCount  int
-	groupsCount int
-	viewType    string
+	version  string
+	height   int
+	width    int
+	hosts    []host.Host
+	viewType string
 
 	mode           string
 	username       string
@@ -44,6 +44,7 @@ func New(version string) Model {
 		mode:     "NORMAL",
 		agent:    "-",
 		vault:    "-",
+		hosts:    demoHosts(),
 	}
 }
 
@@ -73,4 +74,14 @@ func loadIdentity() tea.Msg {
 
 func nextFrame() tea.Cmd {
 	return tea.Tick(100*time.Millisecond, func(time.Time) tea.Msg { return splashFrameMsg{} })
+}
+
+func countGroups(hosts []host.Host) int {
+	groups := make(map[string]struct{})
+	for _, h := range hosts {
+		if h.Group != "" {
+			groups[h.Group] = struct{}{}
+		}
+	}
+	return len(groups)
 }

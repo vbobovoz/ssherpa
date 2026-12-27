@@ -4,12 +4,14 @@ import (
 	"strings"
 
 	"charm.land/lipgloss/v2"
+	"github.com/vbobovoz/ssherpa/internal/host"
 )
 
 type BodyData struct {
 	Width  int
 	Height int
 	Title  string
+	Hosts  []host.Host
 }
 
 func RenderBody(data BodyData) string {
@@ -21,8 +23,18 @@ func RenderBody(data BodyData) string {
 	border := borderWithTitle(data.Title, contentWidth)
 	widths := calculateColumnWidths(data.Width, contentWidth)
 	headers := renderColumnHeaders(widths)
-	emptyHeight := max(0, contentHeight-lipgloss.Height(headers))
-	content := lipgloss.JoinVertical(lipgloss.Left, headers, renderEmptyState(contentWidth, emptyHeight))
+	rowsHeight := max(0, contentHeight-lipgloss.Height(headers))
+
+	content := headers
+	if rowsHeight > 0 {
+		var rows string
+		if len(data.Hosts) == 0 {
+			rows = renderEmptyState(contentWidth, rowsHeight)
+		} else {
+			rows = renderHostRows(data.Hosts, widths, rowsHeight)
+		}
+		content = lipgloss.JoinVertical(lipgloss.Left, headers, rows)
+	}
 
 	return frameStyle.
 		Width(data.Width - frameStyle.GetHorizontalMargins()).
@@ -45,7 +57,7 @@ func renderEmptyState(width, height int) string {
 		height,
 		lipgloss.Center,
 		lipgloss.Center,
-		content,
+		lipgloss.NewStyle().MaxHeight(height).Render(content),
 	)
 }
 

@@ -51,12 +51,12 @@ var (
 			Foreground(gray).
 			PaddingLeft(1)
 
-	usernameStyle = lipgloss.NewStyle().
-			Foreground(mint).
-			Bold(true)
+	footerUsernameStyle = lipgloss.NewStyle().
+				Foreground(mint).
+				Bold(true)
 
-	hostnameStyle = lipgloss.NewStyle().
-			Foreground(white)
+	footerHostnameStyle = lipgloss.NewStyle().
+				Foreground(white)
 
 	separatorStyle = lipgloss.NewStyle().
 			Foreground(blue)
@@ -79,4 +79,26 @@ var (
 			Border(lipgloss.RoundedBorder()).
 			BorderForeground(blue).
 			Margin(1)
+
+	splashStatusStyle = lipgloss.NewStyle().
+				Foreground(white)
+
+	rowNameStyle = lipgloss.NewStyle().
+			Foreground(white).
+			Bold(true)
+
+	rowAddressStyle = lipgloss.NewStyle().
+			Foreground(blue)
+
+	rowUserStyle = lipgloss.NewStyle().
+			Foreground(mint)
+
+	rowPortStyle = lipgloss.NewStyle().
+			Foreground(gray)
+
+	rowGroupStyle = lipgloss.NewStyle().
+			Foreground(orange)
+
+	rowDescriptionStyle = lipgloss.NewStyle().
+				Foreground(gray)
 )

@@ -37,8 +37,8 @@ func (m Model) View() tea.View {
 		Width:       m.width,
 		AppName:     appName,
 		Version:     m.version,
-		HostsCount:  m.hostsCount,
-		GroupsCount: m.groupsCount,
+		HostsCount:  len(m.hosts),
+		GroupsCount: countGroups(m.hosts),
 		ViewType:    m.viewType,
 	})
 	footer := view.RenderFooter(view.FooterData{
@@ -49,7 +49,7 @@ func (m Model) View() tea.View {
 		Agent:          m.agent,
 		Vault:          m.vault,
 		SelectedNumber: m.selectedNumber,
-		HostsCount:     m.hostsCount,
+		HostsCount:     len(m.hosts),
 	})
 
 	headerHeight := lipgloss.Height(header)
@@ -60,6 +60,7 @@ func (m Model) View() tea.View {
 		Width:  m.width,
 		Height: bodyHeight,
 		Title:  "Hosts",
+		Hosts:  m.hosts,
 	})
 
 	result := lipgloss.JoinVertical(
