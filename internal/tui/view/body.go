@@ -1,6 +1,7 @@
 package view
 
 import (
+	"fmt"
 	"strings"
 
 	"charm.land/lipgloss/v2"
@@ -12,28 +13,56 @@ type BodyData struct {
 	Height int
 	Title  string
 	Hosts  []host.Host
+	Cursor int
+	Offset int
+}
+
+type tableLayout struct {
+	contentWidth int
+	widths       columnWidths
+	headers      string
+	rowsHeight   int
+}
+
+func AvailableRows(width, height int) int {
+	return calculateTableLayout(width, height).rowsHeight
+}
+
+func calculateTableLayout(width, height int) tableLayout {
+	frameWidth, frameHeight := frameStyle.GetFrameSize()
+	contentWidth := width - frameWidth
+	if contentWidth <= 0 || height <= frameHeight {
+		return tableLayout{}
+	}
+	widths := calculateColumnWidths(width, contentWidth)
+	headers := renderColumnHeaders(widths)
+	return tableLayout{
+		contentWidth: contentWidth,
+		widths:       widths,
+		headers:      headers,
+		rowsHeight:   max(0, height-frameHeight-lipgloss.Height(headers)),
+	}
 }
 
 func RenderBody(data BodyData) string {
-	frameWidth, frameHeight := frameStyle.GetFrameSize()
-
-	contentWidth := data.Width - frameWidth
-	contentHeight := data.Height - frameHeight
-
-	border := borderWithTitle(data.Title, contentWidth)
-	widths := calculateColumnWidths(data.Width, contentWidth)
-	headers := renderColumnHeaders(widths)
-	rowsHeight := max(0, contentHeight-lipgloss.Height(headers))
-
-	content := headers
-	if rowsHeight > 0 {
+	table := calculateTableLayout(data.Width, data.Height)
+	total := len(data.Hosts)
+	start := max(0, min(data.Offset, total-table.rowsHeight))
+	end := min(total, start+table.rowsHeight)
+	rangeLabel := ""
+	if table.rowsHeight > 0 && total > table.rowsHeight {
+		rangeLabel = fmt.Sprintf("%d–%d of %d", start+1, end, total)
+	}
+	border := borderWithTitle(data.Title, rangeLabel, table.contentWidth)
+	content := table.headers
+	if table.rowsHeight > 0 {
 		var rows string
 		if len(data.Hosts) == 0 {
-			rows = renderEmptyState(contentWidth, rowsHeight)
+			rows = renderEmptyState(table.contentWidth, table.rowsHeight)
 		} else {
-			rows = renderHostRows(data.Hosts, widths, rowsHeight)
+			rows = renderHostRows(data.Hosts[start:end], table.widths, table.rowsHeight, data.Cursor-start)
 		}
-		content = lipgloss.JoinVertical(lipgloss.Left, headers, rows)
+		content = lipgloss.JoinVertical(lipgloss.Left, table.headers, rows)
 	}
 
 	return frameStyle.
@@ -61,7 +90,7 @@ func renderEmptyState(width, height int) string {
 	)
 }
 
-func borderWithTitle(title string, width int) lipgloss.Border {
+func borderWithTitle(title, rangeLabel string, width int) lipgloss.Border {
 	border := frameStyle.GetBorderStyle()
 	prefix := border.Top + " " + title + " "
 	prefixWidth := lipgloss.Width(prefix)
@@ -72,7 +101,11 @@ func borderWithTitle(title string, width int) lipgloss.Border {
 
 	remainingWidth := width - prefixWidth
 
-	border.Top = prefix + strings.Repeat(border.Top, remainingWidth)
+	suffix := " " + rangeLabel + " " + border.Top
+	if rangeLabel == "" || lipgloss.Width(suffix) >= remainingWidth {
+		suffix = ""
+	}
+	border.Top = prefix + strings.Repeat(border.Top, remainingWidth-lipgloss.Width(suffix)) + suffix
 
 	return border
 }

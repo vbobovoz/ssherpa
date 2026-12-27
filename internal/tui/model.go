@@ -29,12 +29,13 @@ type Model struct {
 	hosts    []host.Host
 	viewType string
 
-	mode           string
-	username       string
-	hostname       string
-	agent          string
-	vault          string
-	selectedNumber int
+	mode     string
+	username string
+	hostname string
+	agent    string
+	vault    string
+	cursor   int
+	offset   int
 }
 
 func New(version string) Model {
